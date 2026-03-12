@@ -1,0 +1,530 @@
+﻿<!DOCTYPE html>
+<html dir="rtl" lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقرير متابعة فصول خدمات</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --paper-color: #ffffff;
+            --text-color: #000000;
+        }
+
+        body {
+            font-family: 'Cairo', sans-serif;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+            color: var(--text-color);
+        }
+
+        /* Print Button */
+        .no-print-bar {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .print-btn {
+            background-color: #2196F3;
+            color: white;
+            border: none;
+            padding: 10px 30px;
+            font-size: 18px;
+            font-family: 'Cairo', sans-serif;
+            font-weight: bold;
+            border-radius: 5px;
+            cursor: pointer;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: 0.3s;
+        }
+
+        .print-btn:hover {
+            background-color: #0b7dda;
+        }
+
+        /* A4 Paper Styling */
+        .a4-page {
+            width: 210mm;
+            min-height: 297mm;
+            padding: 15mm;
+            margin: 0 auto;
+            background: var(--paper-color);
+            box-shadow: 0 0 15px rgba(0,0,0,0.2);
+            box-sizing: border-box;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 1.6;
+        }
+
+        /* Header Layout */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+        }
+
+        .header-right {
+            text-align: right;
+            line-height: 1.3;
+        }
+
+        .header-center {
+            text-align: center;
+            flex-grow: 1;
+        }
+
+        .header-center h2 {
+            margin: 0;
+            text-decoration: underline;
+            font-size: 22px;
+            font-weight: 900;
+        }
+
+        .header-left {
+            width: 80px;
+            height: 80px;
+            border: 2px dashed #ccc;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+        }
+
+        .header-left img {
+            max-width: 100%;
+            max-height: 100%;
+            display: none;
+        }
+
+        .header-left span {
+            font-size: 12px;
+            color: #888;
+        }
+
+        #logo-upload {
+            display: none;
+        }
+
+        /* Form Elements */
+        .editable {
+            display: inline-block;
+            min-width: 40px;
+            border-bottom: 2px dotted #777;
+            outline: none;
+            text-align: center;
+            font-weight: bold;
+            color: #111;
+            padding: 0 5px;
+            transition: 0.2s background-color;
+        }
+        
+        .editable:focus {
+            background-color: #e3f2fd;
+            border-bottom: 2px solid #2196F3;
+        }
+
+        .check-toggle {
+            cursor: pointer;
+            color: #000;
+            font-weight: bold;
+            display: inline-block;
+            width: 35px;
+            text-align: center;
+            user-select: none;
+            transition: 0.2s;
+        }
+
+        .check-toggle:hover {
+            color: #d32f2f;
+        }
+
+        .line-item {
+            margin-bottom: 8px;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+            margin-bottom: 15px;
+            text-align: center;
+        }
+
+        th, td {
+            border: 1px solid #000;
+            padding: 4px;
+            font-size: 14px;
+        }
+
+        th {
+            background-color: #f9f9f9;
+        }
+
+        .empty-row td {
+            height: 25px;
+            outline: none;
+        }
+        
+        .empty-row td:focus {
+            background-color: #e3f2fd;
+        }
+
+        /* Textarea for lines */
+        .lined-textarea {
+            width: 100%;
+            min-height: 250px;
+            outline: none;
+            line-height: 30px;
+            background-image: repeating-linear-gradient(transparent, transparent 29px, #000 30px);
+            margin-top: 10px;
+            font-weight: bold;
+        }
+
+        /* Signatures */
+        .signatures {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 40px;
+            font-weight: bold;
+            font-size: 18px;
+        }
+
+        /* Custom Footer (Mahmoud Mohamed) */
+        .custom-footer-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            margin-top: 50px;
+            margin-bottom: 50px;
+            position: relative;
+            height: 250px;
+        }
+
+        .circular-text-svg {
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            100% { transform: rotate(360deg); }
+        }
+
+        .glow-arabic {
+            position: absolute;
+            font-family: 'Cairo', sans-serif;
+            font-size: 22px;
+            font-weight: 900;
+            color: #fff;
+            text-align: center;
+            text-shadow: 
+                0 0 5px #00aaff, 
+                0 0 10px #00aaff, 
+                0 0 20px #00aaff, 
+                0 0 40px #00aaff;
+            z-index: 10;
+            width: 200px;
+        }
+
+        /* Print Styles */
+        @media print {
+            body { background: none; padding: 0; }
+            .no-print-bar, .custom-footer-container { display: none !important; }
+            .a4-page { 
+                box-shadow: none; 
+                margin: 0; 
+                padding: 5mm; 
+                width: 100%; 
+                min-height: auto;
+            }
+            .header-left { border: none; }
+            .header-left span { display: none; }
+            /* إخفاء الخطوط المنقطة عند الطباعة لتبدو ورقة رسمية */
+            .editable { border-bottom: none !important; background-color: transparent !important; }
+            .empty-row td { background-color: transparent !important; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="no-print-bar">
+        <button class="print-btn" onclick="window.print()">طباعة التقرير</button>
+    </div>
+
+    <div class="a4-page">
+        <div class="header">
+            <div class="header-right">
+                <div contenteditable="true" class="editable save-data" id="admin-name" style="min-width: 150px; margin-bottom: 5px;">إدارة ميت غمر التعليمية</div><br>
+                <div contenteditable="true" class="editable save-data" id="dept-name" style="min-width: 150px;">إدارة المتابعة وتقييم الأداء</div>
+            </div>
+            
+            <div class="header-center">
+                <h2>تقرير متابعة فصول خدمات</h2>
+                <div style="margin-top: 5px;">
+                    الموافق <span contenteditable="true" class="editable save-data" id="date-d" style="min-width: 25px;"></span> / <span contenteditable="true" class="editable save-data" id="date-m" style="min-width: 25px;"></span> / 20<span contenteditable="true" class="editable save-data" id="date-y" style="min-width: 25px;"></span> ـ أثناء زيارة مدرسة <span contenteditable="true" class="editable save-data" id="school-name1" style="min-width: 150px;"></span>
+                </div>
+            </div>
+
+            <div class="header-left" onclick="document.getElementById('logo-upload').click()" title="اضغط لإضافة شعار">
+                <span id="logo-text">إضافة شعار</span>
+                <img id="logo-img" alt="الشعار">
+                <input type="file" id="logo-upload" accept="image/*">
+            </div>
+        </div>
+
+        <div class="line-item" style="margin-bottom: 15px;">
+            إنه في يوم <span contenteditable="true" class="editable save-data" id="day-name" style="min-width: 100px;"></span>
+            <br>
+            <strong>وتلاحظ الآتي :</strong>
+        </div>
+
+        <div class="line-item">
+            ١ - تكليف المشرف على فصول الخدمات : يوجد <span class="check-toggle save-check" id="ch1">(   )</span> لا يوجد <span class="check-toggle save-check" id="ch2">(   )</span> باسم : <span contenteditable="true" class="editable save-data" id="supervisor-name" style="min-width: 200px;"></span>
+        </div>
+        <div class="line-item">
+            ٢ - سجل الإشراف اليومي : معد <span class="check-toggle save-check" id="ch3">(   )</span> غير معد <span class="check-toggle save-check" id="ch4">(   )</span> - توزيع الاحتياطي : معد <span class="check-toggle save-check" id="ch5">(   )</span> غير معد <span class="check-toggle save-check" id="ch6">(   )</span>
+        </div>
+        <div class="line-item">
+            ٣ - سجل التكليفات : معد <span class="check-toggle save-check" id="ch7">(   )</span> غير معد <span class="check-toggle save-check" id="ch8">(   )</span>
+        </div>
+        <div class="line-item">
+            ٤ - سجلات شئون العاملين : دفتر الحضور و الانصراف : معدة <span class="check-toggle save-check" id="ch9">(   )</span> غير معدة <span class="check-toggle save-check" id="ch10">(   )</span>
+        </div>
+        <div class="line-item" style="padding-right: 20px;">
+            يومية ش . ع : مقيد <span class="check-toggle save-check" id="ch11">(   )</span> حاضر <span class="check-toggle save-check" id="ch12">(   )</span> غائب <span class="check-toggle save-check" id="ch13">(   )</span> ندب <span class="check-toggle save-check" id="ch14">(   )</span> اجازات <span class="check-toggle save-check" id="ch15">(   )</span> - ملاحظات ش . ع : <span contenteditable="true" class="editable save-data" id="emp-notes" style="min-width: 150px;"></span>
+        </div>
+
+        <div class="line-item" style="margin-top: 15px;">
+            ٥ - سجلات شئون الطلاب : دفتر ٥ سلوك: معد <span class="check-toggle save-check" id="ch16">(   )</span> غير معد <span class="check-toggle save-check" id="ch17">(   )</span> ملاحظات: <span contenteditable="true" class="editable save-data" id="student-notes" style="min-width: 200px;"></span>
+        </div>
+        <table>
+            <tr>
+                <th colspan="2">سجل يومية الغياب</th>
+                <th colspan="2">الغياب الإلكتروني</th>
+                <th colspan="2">ملفات المحولين</th>
+                <th colspan="2">ارسال الانذارات</th>
+                <th colspan="2">سجل القيد</th>
+            </tr>
+            <tr>
+                <th>معد</th><th>غير معد</th>
+                <th>معد</th><th>غير معد</th>
+                <th>مستكملة</th><th>غير مستكملة</th>
+                <th>تم</th><th>لم يتم</th>
+                <th>معد</th><th>غير معد</th>
+            </tr>
+            <tr class="empty-row">
+                <td contenteditable="true" class="save-data" id="t1-1"></td>
+                <td contenteditable="true" class="save-data" id="t1-2"></td>
+                <td contenteditable="true" class="save-data" id="t1-3"></td>
+                <td contenteditable="true" class="save-data" id="t1-4"></td>
+                <td contenteditable="true" class="save-data" id="t1-5"></td>
+                <td contenteditable="true" class="save-data" id="t1-6"></td>
+                <td contenteditable="true" class="save-data" id="t1-7"></td>
+                <td contenteditable="true" class="save-data" id="t1-8"></td>
+                <td contenteditable="true" class="save-data" id="t1-9"></td>
+                <td contenteditable="true" class="save-data" id="t1-10"></td>
+            </tr>
+            <tr>
+                <th colspan="2">سجل ٤١ مستجدين</th>
+                <th colspan="2">طلاب الدمج</th>
+                <th colspan="6" rowspan="3" style="border: none; border-right: 1px solid #000;"></th>
+            </tr>
+            <tr>
+                <th>معد</th><th>غير معد</th>
+                <th>عددهم</th><th>الصف</th>
+            </tr>
+            <tr class="empty-row">
+                <td contenteditable="true" class="save-data" id="t1-11"></td>
+                <td contenteditable="true" class="save-data" id="t1-12"></td>
+                <td contenteditable="true" class="save-data" id="t1-13"></td>
+                <td contenteditable="true" class="save-data" id="t1-14"></td>
+            </tr>
+        </table>
+
+        <div class="line-item" style="margin-top: 15px;">
+            ٦ - الجدول المدرسي : محبر <span class="check-toggle save-check" id="ch18">(   )</span> غير محبر <span class="check-toggle save-check" id="ch19">(   )</span> - معلن <span class="check-toggle save-check" id="ch20">(   )</span> غير معلن <span class="check-toggle save-check" id="ch21">(   )</span>
+        </div>
+
+        <div class="line-item" style="margin-top: 15px;">
+            ٧ - انضباط العملية التعليمية :
+        </div>
+        <table>
+            <tr>
+                <th colspan="2">الجداول الفرعية</th>
+                <th colspan="2">القوائم</th>
+                <th colspan="2">متوسط الكثافة</th>
+                <th colspan="2">ملخص المخالفات</th>
+                <th colspan="2">دفتر المكتب</th>
+                <th colspan="2">رصد التقييمات</th>
+            </tr>
+            <tr>
+                <th>معلنة</th><th>غير معلنة</th>
+                <th>معلنة</th><th>غير معلنة</th>
+                <th>اقل من ٥٠</th><th>اكبر من ٥٠</th>
+                <th>معلنة</th><th>غير معلنة</th>
+                <th>معد</th><th>غير معد</th>
+                <th>تم</th><th>لم يتم</th>
+            </tr>
+            <tr class="empty-row">
+                <td contenteditable="true" class="save-data" id="t2-1"></td>
+                <td contenteditable="true" class="save-data" id="t2-2"></td>
+                <td contenteditable="true" class="save-data" id="t2-3"></td>
+                <td contenteditable="true" class="save-data" id="t2-4"></td>
+                <td contenteditable="true" class="save-data" id="t2-5"></td>
+                <td contenteditable="true" class="save-data" id="t2-6"></td>
+                <td contenteditable="true" class="save-data" id="t2-7"></td>
+                <td contenteditable="true" class="save-data" id="t2-8"></td>
+                <td contenteditable="true" class="save-data" id="t2-9"></td>
+                <td contenteditable="true" class="save-data" id="t2-10"></td>
+                <td contenteditable="true" class="save-data" id="t2-11"></td>
+                <td contenteditable="true" class="save-data" id="t2-12"></td>
+            </tr>
+        </table>
+
+        <div class="line-item">
+            - دفتر تحضير المدرس مطابق للخطة الدراسية : <span contenteditable="true" class="editable save-data" id="plan-match" style="min-width: 300px;"></span>
+        </div>
+        <div class="line-item">
+            ٧- اعلان لائحة التحفيز التربوي والانضباط المدرسي طبقاً للقرار ١٥٠ لسنة ٢٠٢٤ : نعم <span class="check-toggle save-check" id="ch22">(   )</span> لا <span class="check-toggle save-check" id="ch23">(   )</span>
+        </div>
+        <div class="line-item">
+            ٨- بيان العجز والزيادة في هيئة التدريس .
+        </div>
+
+        <hr style="border-top: 2px dashed #000; margin: 20px 0;">
+
+        <div style="text-align: center; margin-bottom: 10px;">
+            <strong style="text-decoration: underline; font-size: 18px;">تقرير السلبيات القائمة التي لم يتم ازالتها اثناء الزيارة</strong>
+        </div>
+        
+        <div class="line-item">
+            إنه في يوم <span contenteditable="true" class="editable save-data" id="day-name2" style="min-width: 80px;"></span> الموافق <span contenteditable="true" class="editable save-data" id="date-d2" style="min-width: 25px;"></span> / <span contenteditable="true" class="editable save-data" id="date-m2" style="min-width: 25px;"></span> / 20<span contenteditable="true" class="editable save-data" id="date-y2" style="min-width: 25px;"></span> ـ أثناء زيارة مدرسة <span contenteditable="true" class="editable save-data" id="school-name2" style="min-width: 150px;"></span>
+        </div>
+        <div class="line-item">
+            تلاحظ الآتي :
+        </div>
+        
+        <div contenteditable="true" class="lined-textarea save-data" id="negatives-text"></div>
+
+        <div class="signatures">
+            <div style="text-align: center;">
+                عضو المتابعة<br>
+                <div contenteditable="true" class="editable save-data" id="eval-member-name" style="min-width: 200px; margin-top: 10px;"></div>
+            </div>
+            <div style="text-align: center;">
+                مدير المدرسة<br>
+                <div contenteditable="true" class="editable save-data" id="principal-name" style="min-width: 200px; margin-top: 10px;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="custom-footer-container">
+        <svg viewBox="0 0 300 300" width="300" height="300" class="circular-text-svg">
+            <defs>
+                <path id="circlePath" d="M 150, 150 m -100, 0 a 100,100 0 1,1 200,0 a 100,100 0 1,1 -200,0" />
+            </defs>
+            <text>
+                <textPath href="#circlePath" startOffset="50%" text-anchor="middle" font-weight="900" font-size="16" fill="#333" font-family="sans-serif">
+                    All Rights Reserved ®© Design & Programming by Mahmoud Mohamed
+                </textPath>
+            </text>
+        </svg>
+        
+        <div class="glow-arabic">
+            ولاتنسونا من خالص دعائكم بظهر الغيب
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            
+            // 1. Toggle Checkboxes Logic
+            const toggles = document.querySelectorAll('.check-toggle');
+            toggles.forEach(el => {
+                el.addEventListener('click', function() {
+                    if(this.innerText.includes('✔')) {
+                        this.innerText = '(   )';
+                    } else {
+                        this.innerText = '( ✔ )';
+                    }
+                    saveAllData();
+                });
+            });
+
+            // 2. Logo Upload Logic
+            const logoUpload = document.getElementById('logo-upload');
+            const logoImg = document.getElementById('logo-img');
+            const logoText = document.getElementById('logo-text');
+
+            logoUpload.addEventListener('change', function(e) {
+                const file = e.target.files[0];
+                if (file) {
+                    const reader = new FileReader();
+                    reader.onload = function(event) {
+                        const base64Str = event.target.result;
+                        logoImg.src = base64Str;
+                        logoImg.style.display = 'block';
+                        logoText.style.display = 'none';
+                        localStorage.setItem('schoolReportLogo', base64Str);
+                    };
+                    reader.readAsDataURL(file);
+                }
+            });
+
+            // 3. Auto Save Logic (Includes newly added editable fields)
+            const textFields = document.querySelectorAll('.save-data');
+            
+            textFields.forEach(el => {
+                // استخدام حدث input للحفظ المباشر أثناء الكتابة
+                el.addEventListener('input', saveAllData);
+            });
+
+            function saveAllData() {
+                const data = {};
+                
+                // Save Text / Editable content
+                textFields.forEach(el => {
+                    data[el.id] = el.innerHTML;
+                });
+
+                // Save Checkboxes
+                toggles.forEach(el => {
+                    data[el.id] = el.innerText;
+                });
+
+                localStorage.setItem('schoolReportData', JSON.stringify(data));
+            }
+
+            // 4. Load Saved Data
+            function loadAllData() {
+                const savedData = JSON.parse(localStorage.getItem('schoolReportData'));
+                const savedLogo = localStorage.getItem('schoolReportLogo');
+
+                if (savedData) {
+                    textFields.forEach(el => {
+                        if (savedData[el.id] !== undefined) el.innerHTML = savedData[el.id];
+                    });
+                    toggles.forEach(el => {
+                        if (savedData[el.id] !== undefined) el.innerText = savedData[el.id];
+                    });
+                }
+
+                if (savedLogo) {
+                    logoImg.src = savedLogo;
+                    logoImg.style.display = 'block';
+                    logoText.style.display = 'none';
+                }
+            }
+
+            // Init Load
+            loadAllData();
+        });
+    </script>
+</body>
+</html>
+
